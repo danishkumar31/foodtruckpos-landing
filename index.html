@@ -22,10 +22,11 @@
   <meta name="twitter:description" content="The smarter way to run your truck." />
   <meta name="twitter:image" content="https://www.foodtruckpos.app/assets/og-image.png" />
 
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" content="#050505" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json" id="app-ld-json">
   {
@@ -54,7 +55,7 @@
       "name": "Does this work on iPad and Android tablets?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. On iOS, FoodTruckPOS runs on any iPad with iOS 16 or later \u2014 including iPad mini, iPad Air, iPad Pro, and the standard iPad. On Android, it runs on any Android tablet with Android 8 or later. No specific model required on either platform."
+        "text": "Yes. On iOS, FoodTruckPOS runs on any iPad with iOS 16 or later — including iPad mini, iPad Air, iPad Pro, and the standard iPad. On Android, it runs on any Android tablet with Android 8 or later. No specific model required on either platform."
       }
     },
     {
@@ -102,7 +103,7 @@
       "name": "Is there an Android version?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes \u2014 an Android version is coming soon to Google Play for Android tablets running Android 8 or later. The same account works on both iPad and Android. Food Truck POS is available now on the App Store for iPad."
+        "text": "Yes — an Android version is coming soon to Google Play for Android tablets running Android 8 or later. The same account works on both iPad and Android. Food Truck POS is available now on the App Store for iPad."
       }
     },
     {
@@ -144,19 +145,27 @@
   <style>
     /* ── Variables ─────────────────────────────────────────────── */
     :root {
-      --bg:             #0a0a0a;
-      --card-bg:        #141414;
-      --card-bg-2:      #111111;
+      --bg:             #050505;
+      --card-bg:        #121212;
+      --card-bg-2:      #0f0f0f;
+      --glass-bg:       rgba(18,18,20,0.55);
+      --glass-bg-2:     rgba(14,14,16,0.72);
       --border:         #222222;
+      --glass-border:   rgba(255,255,255,0.08);
       --border-hover:   rgba(255,107,0,0.4);
       --accent:         #FF6B00;
+      --accent-2:       #00E5FF;
+      --accent-3:       #B026FF;
       --accent-dim:     rgba(255,107,0,0.12);
       --accent-glow:    rgba(255,107,0,0.06);
+      --cyan-dim:       rgba(0,229,255,0.10);
       --text-primary:   #ffffff;
-      --text-secondary: #888888;
-      --text-tertiary:  #444444;
+      --text-secondary: #939396;
+      --text-tertiary:  #55555a;
       --green:          #22c55e;
       --green-dim:      rgba(34,197,94,0.12);
+      --font-display:   'Space Grotesk', 'Inter', sans-serif;
+      --font-mono:      'JetBrains Mono', ui-monospace, monospace;
     }
 
     /* ── Reset ─────────────────────────────────────────────────── */
@@ -169,11 +178,53 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      position: relative;
     }
     a { text-decoration: none; color: inherit; }
     ul { list-style: none; }
     button { cursor: pointer; font-family: inherit; border: none; background: none; }
     img { max-width: 100%; }
+
+    /* ── Global neon grid floor (fixed backdrop) ──────────────────── */
+    .bg-grid-floor {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+      perspective: 480px;
+      perspective-origin: 50% 100%;
+    }
+    .bg-grid-floor::before {
+      content: '';
+      position: absolute;
+      left: -60%; right: -60%; bottom: -20%;
+      height: 160%;
+      background-image:
+        linear-gradient(rgba(255,107,0,0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,107,0,0.16) 1px, transparent 1px);
+      background-size: 54px 54px;
+      transform: rotateX(82deg);
+      animation: gridMove 6s linear infinite;
+      mask-image: linear-gradient(to top, black, transparent 62%);
+      -webkit-mask-image: linear-gradient(to top, black, transparent 62%);
+      opacity: 0.55;
+    }
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,107,0,0.05), transparent 60%),
+                  radial-gradient(ellipse 60% 50% at 100% 100%, rgba(0,229,255,0.04), transparent 60%);
+    }
+    @keyframes gridMove {
+      from { background-position: 0 0, 0 0; }
+      to   { background-position: 0 54px, 0 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-grid-floor::before { animation: none; }
+    }
 
     /* ── Layout ────────────────────────────────────────────────── */
     .container {
@@ -188,7 +239,7 @@
     .sec-div {
       position: relative;
       height: 1px;
-      background: var(--border);
+      background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
       margin: 0;
       overflow: visible;
     }
@@ -201,15 +252,17 @@
       transform: translate(-50%, -50%);
     }
     .sec-div::before {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       background: var(--accent);
-      border-radius: 50%;
+      border-radius: 2px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 0 12px 2px rgba(255,107,0,0.6);
     }
     .sec-div::after {
-      width: 24px;
-      height: 24px;
-      border: 1px solid rgba(255,107,0,0.3);
+      width: 26px;
+      height: 26px;
+      border: 1px solid rgba(0,229,255,0.25);
       border-radius: 50%;
     }
 
@@ -217,22 +270,25 @@
     .section-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: var(--accent-dim);
       color: var(--accent);
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-weight: 600;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      padding: 5px 14px;
+      padding: 6px 14px;
       border-radius: 100px;
-      border: 1px solid rgba(255,107,0,0.2);
+      border: 1px solid rgba(255,107,0,0.25);
       margin-bottom: 20px;
+      box-shadow: 0 0 18px -6px rgba(255,107,0,0.5);
     }
     .section-title {
+      font-family: var(--font-display);
       font-size: clamp(28px, 4vw, 44px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       line-height: 1.1;
       color: var(--text-primary);
       margin-bottom: 16px;
@@ -240,7 +296,7 @@
     .section-sub {
       font-size: 17px;
       color: var(--text-secondary);
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       line-height: 1.7;
     }
@@ -257,25 +313,30 @@
       font-weight: 600;
       transition: all 0.2s ease;
       white-space: nowrap;
+      position: relative;
     }
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, #FF7A1A, #FF6B00 55%, #E85A00);
       color: #000;
+      box-shadow: 0 0 0 1px rgba(255,107,0,0.3), 0 10px 30px -8px rgba(255,107,0,0.5);
     }
     .btn-primary:hover {
-      background: #ff8533;
+      filter: brightness(1.08);
       transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(255,107,0,0.3);
+      box-shadow: 0 0 0 1px rgba(255,107,0,0.4), 0 14px 34px -6px rgba(255,107,0,0.6);
     }
     .btn-outline {
-      background: transparent;
+      background: rgba(255,255,255,0.02);
       color: var(--text-primary);
       border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
     }
     .btn-outline:hover {
-      border-color: #444;
-      background: rgba(255,255,255,0.03);
+      border-color: rgba(0,229,255,0.4);
+      background: rgba(0,229,255,0.04);
+      color: #fff;
       transform: translateY(-1px);
+      box-shadow: 0 0 22px -8px rgba(0,229,255,0.5);
     }
     .btn-sm {
       padding: 10px 20px;
@@ -312,6 +373,10 @@
     .btn-pulse {
       animation: pulse-cta 2.2s ease-in-out infinite;
     }
+    @keyframes floatChip {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
 
     /* ── Navigation ────────────────────────────────────────────── */
     #nav {
@@ -322,10 +387,10 @@
       border-bottom: 1px solid transparent;
     }
     #nav.scrolled {
-      background: rgba(10,10,10,0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-color: var(--border);
+      background: rgba(5,5,5,0.75);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-color: var(--glass-border);
     }
     .nav-inner {
       display: flex;
@@ -337,7 +402,8 @@
       margin: 0 auto;
     }
     .nav-logo {
-      font-size: 16px;
+      font-family: var(--font-mono);
+      font-size: 15px;
       font-weight: 700;
       color: var(--text-primary);
       letter-spacing: -0.01em;
@@ -388,7 +454,8 @@
       flex-direction: column;
       padding: 16px 24px 24px;
       border-top: 1px solid var(--border);
-      background: rgba(10,10,10,0.95);
+      background: rgba(5,5,5,0.96);
+      backdrop-filter: blur(18px);
       gap: 2px;
     }
     .nav-mobile.open { display: flex; }
@@ -403,7 +470,7 @@
     .nav-mobile a:last-child { border-bottom: none; }
     .nav-mobile a:hover { color: var(--text-primary); }
 
-    /* ── Hero — Split Layout ───────────────────────────────────── */
+    /* ── Hero ──────────────────────────────────────────────────── */
     #hero {
       position: relative;
       min-height: 100vh;
@@ -416,7 +483,7 @@
       position: absolute;
       width: 900px; height: 900px;
       bottom: -350px; left: -250px;
-      background: radial-gradient(circle, rgba(255,107,0,0.13) 0%, transparent 62%);
+      background: radial-gradient(circle, rgba(255,107,0,0.15) 0%, transparent 62%);
       animation: orb1 14s ease-in-out infinite;
       pointer-events: none;
     }
@@ -424,7 +491,7 @@
       position: absolute;
       width: 700px; height: 700px;
       top: -200px; right: -150px;
-      background: radial-gradient(circle, rgba(100,60,210,0.09) 0%, transparent 62%);
+      background: radial-gradient(circle, rgba(0,229,255,0.10) 0%, transparent 62%);
       animation: orb2 18s ease-in-out infinite;
       pointer-events: none;
     }
@@ -432,8 +499,8 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
       background-size: 64px 64px;
       pointer-events: none;
       mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
@@ -453,12 +520,14 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.03);
       border: 1px solid var(--border);
       border-radius: 100px;
       padding: 6px 16px 6px 10px;
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 500;
+      letter-spacing: 0.02em;
       color: var(--text-secondary);
       margin-bottom: 32px;
     }
@@ -467,17 +536,22 @@
       background: var(--accent);
       border-radius: 50%;
       flex-shrink: 0;
+      box-shadow: 0 0 10px 2px rgba(255,107,0,0.7);
       animation: pulse-dot 2.4s ease-in-out infinite;
     }
     .hero-headline {
+      font-family: var(--font-display);
       font-size: clamp(42px, 5.5vw, 68px);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1.0;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
       color: var(--text-primary);
       margin-bottom: 24px;
     }
-    .hero-headline .accent { color: var(--accent); }
+    .hero-headline .accent {
+      color: var(--accent);
+      text-shadow: 0 0 28px rgba(255,107,0,0.55), 0 0 60px rgba(255,107,0,0.25);
+    }
     .hero-sub {
       font-size: 18px;
       color: var(--text-secondary);
@@ -494,9 +568,12 @@
     }
     .hero-trust {
       font-size: 13px;
+      font-family: var(--font-mono);
       color: var(--text-tertiary);
       letter-spacing: 0.01em;
     }
+
+    /* ── Hero 3D visual panel ──────────────────────────────────── */
     .hero-visual {
       position: relative;
       display: flex;
@@ -506,14 +583,105 @@
     .hero-visual-glow {
       position: absolute;
       width: 480px; height: 480px;
-      background: radial-gradient(circle, rgba(255,107,0,0.14) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(255,107,0,0.16) 0%, transparent 65%);
       pointer-events: none;
     }
-    .hero-mockup-svg {
+    .hud-panel {
       position: relative;
       width: 100%;
-      max-width: 500px;
-      filter: drop-shadow(0 40px 80px rgba(0,0,0,0.7));
+      max-width: 520px;
+      aspect-ratio: 1 / 0.86;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(20,20,24,0.6), rgba(10,10,12,0.75));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(6px);
+      box-shadow:
+        0 0 0 1px rgba(255,107,0,0.06),
+        0 40px 90px -20px rgba(0,0,0,0.75),
+        inset 0 0 60px rgba(255,107,0,0.04);
+      overflow: hidden;
+    }
+    .hud-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .hud-corner {
+      position: absolute;
+      width: 22px; height: 22px;
+      border-color: var(--accent-2);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .hud-corner.tl { top: 14px; left: 14px; border-top: 2px solid; border-left: 2px solid; border-radius: 4px 0 0 0; }
+    .hud-corner.tr { top: 14px; right: 14px; border-top: 2px solid; border-right: 2px solid; border-radius: 0 4px 0 0; }
+    .hud-corner.bl { bottom: 14px; left: 14px; border-bottom: 2px solid; border-left: 2px solid; border-radius: 0 0 0 4px; }
+    .hud-corner.br { bottom: 14px; right: 14px; border-bottom: 2px solid; border-right: 2px solid; border-radius: 0 0 4px 0; }
+    #truck-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: pan-y;
+    }
+    .hud-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hud-fallback.visible { display: flex; }
+    .hud-fallback-emoji {
+      font-size: 72px;
+      filter: drop-shadow(0 0 26px rgba(255,107,0,0.55));
+    }
+    .hud-fallback-ring {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,229,255,0.3);
+      position: absolute;
+      animation: pulse-dot 3s ease-in-out infinite;
+    }
+    .hud-chip {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(10,10,12,0.75);
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      backdrop-filter: blur(10px);
+      z-index: 4;
+      animation: floatChip 4.5s ease-in-out infinite;
+      white-space: nowrap;
+    }
+    .hud-chip .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .hud-chip.c1 { top: 12%; left: -6%; animation-delay: 0s; }
+    .hud-chip.c1 .dot { background: var(--green); box-shadow: 0 0 8px 1px var(--green); }
+    .hud-chip.c2 { bottom: 18%; right: -8%; animation-delay: 1.4s; }
+    .hud-chip.c2 .dot { background: var(--accent-2); box-shadow: 0 0 8px 1px var(--accent-2); }
+    .hud-chip.c3 { bottom: 6%; left: 4%; animation-delay: 2.6s; }
+    .hud-chip.c3 .dot { background: var(--accent); box-shadow: 0 0 8px 1px var(--accent); }
+    @media (max-width: 640px) {
+      .hud-chip { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hud-chip { animation: none; }
     }
 
     /* ── Social Proof ──────────────────────────────────────────── */
@@ -546,14 +714,18 @@
       align-items: center;
       gap: 8px;
       padding: 10px 18px;
-      background: #1A1A1A;
-      border: 1px solid #2A2A2A;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
       border-radius: 100px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
     }
     .proof-pill svg { color: var(--accent); flex-shrink: 0; }
+
+    /* ── Tilt cards (shared 3D hover) ──────────────────────────── */
+    .tilt { transform-style: preserve-3d; will-change: transform; transition: transform 0.15s ease-out, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
 
     /* ── Features Bento Grid ───────────────────────────────────── */
     #features { background: var(--bg); }
@@ -564,17 +736,17 @@
       gap: 12px;
     }
     .bento-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
       border-radius: 20px;
       padding: 32px 28px;
-      transition: border-color 0.2s ease, background 0.2s ease;
       position: relative;
       overflow: hidden;
     }
     .bento-card:hover {
-      border-color: rgba(255,107,0,0.3);
-      background: #181818;
+      border-color: rgba(255,107,0,0.35);
+      box-shadow: 0 20px 50px -20px rgba(255,107,0,0.25), 0 0 0 1px rgba(255,107,0,0.08);
     }
     .bento-card.span2 { grid-column: span 2; }
     .bento-card.span3 { grid-column: span 3; }
@@ -588,8 +760,10 @@
       justify-content: center;
       margin-bottom: 20px;
       flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255,107,0,0.25);
     }
     .feature-title {
+      font-family: var(--font-display);
       font-size: 16px;
       font-weight: 700;
       color: var(--text-primary);
@@ -604,8 +778,8 @@
     .bento-card.span2 .feature-title { font-size: 20px; margin-bottom: 12px; }
     .bento-card.span2 .feature-body  { font-size: 15px; max-width: 380px; }
     .bento-card.span3 {
-      background: linear-gradient(135deg, #141414 0%, #1a1a1a 100%);
-      border-color: #2a2a2a;
+      background: linear-gradient(135deg, rgba(20,20,24,0.65) 0%, rgba(14,14,18,0.65) 100%);
+      border-color: var(--glass-border);
       display: flex;
       align-items: center;
       gap: 40px;
@@ -634,9 +808,10 @@
       background: var(--accent);
       border-radius: 50%;
       flex-shrink: 0;
+      box-shadow: 0 0 6px 1px rgba(255,107,0,0.7);
     }
 
-    /* ── How It Works — Horizontal Cards ──────────────────────── */
+    /* ── How It Works ──────────────────────────────────────────── */
     #how-it-works { background: var(--bg); }
     .steps-horizontal {
       display: flex;
@@ -644,27 +819,30 @@
       gap: 16px;
     }
     .step-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
       border-radius: 20px;
       padding: 32px 36px;
       display: grid;
       grid-template-columns: 80px 1fr auto;
       gap: 28px;
       align-items: center;
-      transition: border-color 0.2s ease;
     }
-    .step-card:hover { border-color: rgba(255,107,0,0.25); }
+    .step-card:hover { border-color: rgba(0,229,255,0.3); box-shadow: 0 20px 50px -24px rgba(0,229,255,0.25); }
     .step-num {
-      font-size: 56px;
-      font-weight: 900;
+      font-family: var(--font-mono);
+      font-size: 48px;
+      font-weight: 700;
       color: var(--accent);
-      letter-spacing: -0.04em;
+      letter-spacing: -0.02em;
       line-height: 1;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 22px rgba(255,107,0,0.4);
     }
     .step-text {}
     .step-title {
+      font-family: var(--font-display);
       font-size: 18px;
       font-weight: 700;
       color: var(--text-primary);
@@ -684,7 +862,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.5;
+      opacity: 0.6;
     }
 
     /* ── Pricing ───────────────────────────────────────────────── */
@@ -696,21 +874,21 @@
       align-items: start;
     }
     .pricing-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
       border-radius: 20px;
       padding: 36px 28px;
       position: relative;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .pricing-card:hover { border-color: #333; }
+    .pricing-card:hover { border-color: #3a3a3a; }
     .pricing-card.featured {
       border-color: var(--accent);
-      background: #161616;
+      background: rgba(22,20,16,0.65);
       box-shadow:
-        0 0 0 1px rgba(255,107,0,0.15),
-        0 0 80px rgba(255,107,0,0.12),
-        0 24px 64px rgba(255,107,0,0.07);
+        0 0 0 1px rgba(255,107,0,0.18),
+        0 0 90px rgba(255,107,0,0.14),
+        0 24px 64px rgba(255,107,0,0.08);
     }
     .popular-badge {
       position: absolute;
@@ -718,19 +896,22 @@
       transform: translateX(-50%);
       background: var(--accent);
       color: #000;
+      font-family: var(--font-mono);
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 4px 14px;
       border-radius: 100px;
       white-space: nowrap;
+      box-shadow: 0 0 16px -2px rgba(255,107,0,0.7);
     }
     .pricing-tier {
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       margin-bottom: 12px;
     }
@@ -740,12 +921,13 @@
       gap: 4px;
       margin-bottom: 8px;
     }
-    .pricing-dollar { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+    .pricing-dollar { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-primary); }
     .pricing-amount {
-      font-size: 64px;
-      font-weight: 900;
+      font-family: var(--font-display);
+      font-size: 60px;
+      font-weight: 700;
       color: var(--text-primary);
-      letter-spacing: -0.05em;
+      letter-spacing: -0.03em;
       line-height: 1;
     }
     .pricing-period { font-size: 14px; color: var(--text-secondary); }
@@ -791,10 +973,13 @@
       font-weight: 600;
       transition: all 0.2s ease;
     }
-    .pricing-cta.primary { background: var(--accent); color: #000; }
-    .pricing-cta.primary:hover { background: #ff8533; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,107,0,0.3); }
-    .pricing-cta.dark { background: #1A1A1A; color: var(--text-primary); border: 1px solid #333333; }
-    .pricing-cta.dark:hover { background: #222222; border-color: #444444; transform: translateY(-1px); }
+    .pricing-cta.primary {
+      background: linear-gradient(135deg, #FF7A1A, #FF6B00 55%, #E85A00);
+      color: #000;
+    }
+    .pricing-cta.primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,107,0,0.3); }
+    .pricing-cta.dark { background: rgba(255,255,255,0.03); color: var(--text-primary); border: 1px solid #333333; }
+    .pricing-cta.dark:hover { background: rgba(255,255,255,0.06); border-color: rgba(0,229,255,0.35); transform: translateY(-1px); }
     .pricing-note {
       text-align: center;
       margin-top: 32px;
@@ -805,9 +990,10 @@
     /* ── Kitchen Callout ───────────────────────────────────────── */
     #kitchen { background: var(--bg); }
     .kitchen-card {
-      background: linear-gradient(135deg, rgba(255,107,0,0.03) 0%, transparent 50%);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(255,107,0,0.04) 0%, transparent 50%), var(--glass-bg);
+      border: 1px solid var(--glass-border);
       border-left: 3px solid var(--accent);
+      backdrop-filter: blur(14px);
       border-radius: 20px;
       padding: 60px;
       display: grid;
@@ -817,9 +1003,10 @@
     }
     .kitchen-text .section-badge { margin-bottom: 16px; }
     .kitchen-title {
+      font-family: var(--font-display);
       font-size: clamp(24px, 3.5vw, 36px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       line-height: 1.15;
       color: var(--text-primary);
       margin-bottom: 18px;
@@ -844,17 +1031,18 @@
     }
     .kitchen-feature svg { color: var(--green); flex-shrink: 0; }
 
-    /* KDS Mockup — Enhanced ─────────────────────────────────────*/
+    /* KDS Mockup ─────────────────────────────────────────────────*/
     .kds-mockup {
       display: flex;
       justify-content: center;
     }
     .kds-device {
-      background: #1c1c2e;
+      background: rgba(20,20,32,0.7);
       border-radius: 22px;
       padding: 14px;
-      border: 1px solid #2a2a3e;
-      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03);
+      border: 1px solid rgba(0,229,255,0.18);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 40px -14px rgba(0,229,255,0.25), 0 0 0 1px rgba(255,255,255,0.03);
       width: 100%;
       max-width: 340px;
     }
@@ -871,13 +1059,14 @@
       border-bottom: 1px solid rgba(255,255,255,0.05);
     }
     .kds-app-label {
+      font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       color: var(--accent);
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-    .kds-app-time { font-size: 11px; color: #444; }
+    .kds-app-time { font-family: var(--font-mono); font-size: 11px; color: #444; }
     .kds-tickets { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .kds-ticket {
       background: #181828;
@@ -894,20 +1083,22 @@
     }
     .kds-order-meta {}
     .kds-order-num {
+      font-family: var(--font-mono);
       font-size: 17px;
-      font-weight: 800;
+      font-weight: 700;
       color: #fff;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       line-height: 1;
     }
     .kds-customer-name { font-size: 11px; color: #555; margin-top: 3px; }
     .kds-timer {
-      font-size: 20px;
-      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       padding: 6px 10px;
       border-radius: 8px;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
     .kds-timer.green {
       background: var(--green-dim);
@@ -962,16 +1153,16 @@
       gap: 16px;
     }
     .testimonial-card {
-      background: linear-gradient(160deg, #111111, #1a1a1a);
-      border: 1px solid var(--border);
+      background: linear-gradient(160deg, var(--glass-bg-2), var(--glass-bg));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
       border-radius: 16px;
       padding: 32px;
       display: flex;
       flex-direction: column;
       gap: 20px;
-      transition: border-color 0.2s ease;
     }
-    .testimonial-card:hover { border-color: rgba(255,107,0,0.2); }
+    .testimonial-card:hover { border-color: rgba(255,107,0,0.25); box-shadow: 0 20px 50px -26px rgba(255,107,0,0.3); }
     .testimonial-stars {
       display: flex;
       gap: 3px;
@@ -1018,7 +1209,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(4px);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -1031,10 +1223,12 @@
       max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
-      background: linear-gradient(160deg, #111111, #1a1a1a);
-      border: 1px solid var(--border);
+      background: linear-gradient(160deg, var(--glass-bg-2), var(--glass-bg));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
       border-radius: 20px;
       padding: 36px 32px;
+      box-shadow: 0 40px 100px -20px rgba(0,0,0,0.7), 0 0 60px -20px rgba(255,107,0,0.15);
     }
     .review-modal-close {
       position: absolute;
@@ -1049,8 +1243,9 @@
       justify-content: center;
     }
     .review-modal-title {
+      font-family: var(--font-display);
       font-size: 22px;
-      font-weight: 800;
+      font-weight: 700;
       margin-bottom: 8px;
     }
     .review-modal-sub {
@@ -1067,16 +1262,17 @@
     }
     .review-field label {
       display: block;
-      font-size: 12px;
-      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--text-secondary);
       margin-bottom: 8px;
     }
     .review-field input, .review-field textarea {
       width: 100%;
-      background: var(--card-bg-2);
+      background: rgba(255,255,255,0.03);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 11px 14px;
@@ -1088,6 +1284,7 @@
     .review-field input:focus, .review-field textarea:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,107,0,0.12);
     }
     .review-stars-picker { display: flex; gap: 6px; }
     .review-star-btn {
@@ -1118,7 +1315,9 @@
     .faq-list {
       max-width: 720px;
       margin: 0 auto;
-      border: 1px solid var(--border);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
       border-radius: 16px;
       overflow: hidden;
     }
@@ -1140,11 +1339,10 @@
       font-size: 15px;
       font-weight: 600;
       color: var(--text-primary);
-      background: var(--card-bg);
       transition: background 0.2s ease;
       user-select: none;
     }
-    .faq-question:hover { background: #181818; }
+    .faq-question:hover { background: rgba(255,255,255,0.03); }
     .faq-icon {
       width: 22px; height: 22px;
       color: var(--accent);
@@ -1163,7 +1361,6 @@
       font-size: 14px;
       color: var(--text-secondary);
       line-height: 1.75;
-      background: var(--card-bg);
     }
 
     /* ── Final CTA ─────────────────────────────────────────────── */
@@ -1178,14 +1375,15 @@
       width: 1000px; height: 1000px;
       left: 50%; top: 50%;
       transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(255,107,0,0.08) 0%, transparent 55%);
+      background: radial-gradient(circle, rgba(255,107,0,0.09) 0%, transparent 55%);
       pointer-events: none;
     }
     .cta-content { position: relative; }
     .cta-title {
+      font-family: var(--font-display);
       font-size: clamp(36px, 5.5vw, 64px);
-      font-weight: 900;
-      letter-spacing: -0.04em;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       line-height: 1.05;
       margin-bottom: 20px;
     }
@@ -1204,7 +1402,7 @@
       flex-wrap: wrap;
       margin-bottom: 20px;
     }
-    .cta-trust { font-size: 13px; color: var(--text-tertiary); }
+    .cta-trust { font-size: 13px; font-family: var(--font-mono); color: var(--text-tertiary); }
 
     /* ── Geo Selector ─────────────────────────────────────────── */
     .geo-selector {
@@ -1215,7 +1413,7 @@
       align-items: center;
       gap: 6px;
       padding: 6px 12px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.03);
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 13px;
@@ -1242,8 +1440,9 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
+      background: rgba(18,18,20,0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
       border-radius: 10px;
       overflow: hidden;
       min-width: 160px;
@@ -1299,7 +1498,7 @@
       gap: 20px;
       flex-wrap: wrap;
     }
-    .footer-logo { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .footer-logo { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text-primary); }
     .footer-links {
       display: flex;
       align-items: center;
@@ -1331,8 +1530,9 @@
       margin: 0 auto;
     }
     .platform-card {
-      background: #111111;
-      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
       border-radius: 20px;
       padding: 36px 32px;
       display: flex;
@@ -1340,9 +1540,8 @@
       align-items: center;
       text-align: center;
       gap: 12px;
-      transition: border-color 0.2s ease;
     }
-    .platform-card:hover { border-color: rgba(255,107,0,0.35); }
+    .platform-card:hover { border-color: rgba(255,107,0,0.35); box-shadow: 0 20px 50px -26px rgba(255,107,0,0.3); }
     .platform-icon {
       width: 64px;
       height: 64px;
@@ -1353,12 +1552,14 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 4px;
+      box-shadow: inset 0 0 0 1px rgba(255,107,0,0.25);
     }
     .platform-name {
+      font-family: var(--font-display);
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-primary);
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
     .platform-sub {
       font-size: 13px;
@@ -1370,21 +1571,22 @@
       align-items: center;
       gap: 7px;
       margin-top: 8px;
-      background: var(--accent);
+      background: linear-gradient(135deg, #FF7A1A, #FF6B00 55%, #E85A00);
       color: #000;
       font-size: 13px;
       font-weight: 700;
       padding: 10px 18px;
       border-radius: 9px;
-      transition: background 0.2s ease, transform 0.2s ease;
+      transition: filter 0.2s ease, transform 0.2s ease;
     }
-    .platform-btn:hover { background: #ff8533; transform: translateY(-1px); }
+    .platform-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .platform-soon {
+      font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
       color: var(--text-tertiary);
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
       border-radius: 100px;
       padding: 3px 10px;
       letter-spacing: 0.04em;
@@ -1432,6 +1634,9 @@
   </style>
 </head>
 <body>
+
+<div class="bg-grid-floor"></div>
+<div class="bg-vignette"></div>
 
 <!-- ── Navigation ───────────────────────────────────────────────── -->
 <nav id="nav">
@@ -1484,14 +1689,14 @@
     <div class="hero-content">
       <div class="hero-badge fade-in">
         <span class="badge-dot"></span>
-        Available on&nbsp;<span style="background:#1a1a1a;color:#fff;font-weight:600;padding:2px 10px;border-radius:100px;font-size:12px;border:1px solid #333;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>iPad</span>&nbsp;and&nbsp;<span style="background:#1A1A1A;color:#FF6B00;font-weight:700;padding:2px 10px;border-radius:100px;font-size:12px;border:1px solid rgba(255,107,0,0.25);">
+        Live now&nbsp;·&nbsp;<span style="background:#1a1a1a;color:#fff;font-weight:600;padding:2px 10px;border-radius:100px;font-size:12px;border:1px solid #333;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>iPad</span>&nbsp;+&nbsp;<span style="background:#1A1A1A;color:#FF6B00;font-weight:700;padding:2px 10px;border-radius:100px;font-size:12px;border:1px solid rgba(255,107,0,0.25);">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5l1.02-1.02c.15-.15.15-.4 0-.55-.15-.15-.4-.15-.55 0l-1.17 1.17C14.37 2.22 13.21 2 12 2s-2.37.22-3.43.6L7.5 1.43c-.15-.15-.4-.15-.55 0-.15.15-.15.4 0 .55L8 3.04C5.64 4.4 4 6.96 4 8h16c0-2.04-1.64-4.6-4.47-5z"/></svg>Android Tablet</span>
       </div>
-      <h1 class="hero-headline fade-in">The POS built for<br><span class="accent">food trucks.</span></h1>
+      <h1 class="hero-headline fade-in">Run your truck<br><span class="accent">from the future.</span></h1>
       <p class="hero-sub fade-in" id="hero-tagline">
-        The smarter way to run your food truck. Take orders, run your kitchen, accept every payment,
-        and track your business from one iPad or Android tablet. No proprietary hardware. No monthly surprises.
+        A POS built like a cockpit for your rig. Take orders, run your kitchen, accept every payment,
+        and track your business from one glowing tablet. No proprietary hardware. No monthly surprises.
       </p>
       <div class="hero-btns fade-in">
         <a href="https://apps.apple.com/us/app/foodtruck-pos-manager/id6791877465" class="btn btn-primary">
@@ -1500,95 +1705,32 @@
           </svg>
           Download on the App Store
         </a>
-        <a href="https://play.google.com/store" class="btn" style="background:#1A1A1A;color:#fff;border:1px solid #333333;">
+        <a href="https://play.google.com/store" class="btn" style="background:rgba(255,255,255,0.03);color:#fff;border:1px solid #333333;backdrop-filter:blur(8px);">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M3 20.5v-17c0-.83 1-.83 1.5-.5L20 12l-15.5 8.5c-.5.33-1.5.33-1.5-.5z"/>
           </svg>
           Get it on Google Play
         </a>
       </div>
-      <p class="hero-trust fade-in">Free 14 day trial. No credit card required. iPad and Android tablet.</p>
+      <p class="hero-trust fade-in">14 day free trial · no card required · iPad &amp; Android tablet</p>
     </div>
+
     <div class="hero-visual fade-in">
       <div class="hero-visual-glow"></div>
-      <!-- Tablet mockup SVG -->
-      <svg class="hero-mockup-svg" viewBox="0 0 520 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Tablet body -->
-        <rect x="4" y="4" width="512" height="332" rx="22" fill="#1a1a2e" stroke="#2a2a3e" stroke-width="1.5"/>
-        <!-- Screen bezel -->
-        <rect x="14" y="14" width="492" height="312" rx="16" fill="#0c0c1a"/>
-        <!-- Left panel background -->
-        <rect x="14" y="14" width="155" height="312" rx="16" fill="#111120"/>
-        <rect x="155" y="14" width="1" height="312" fill="#1e1e30"/>
-        <!-- Header bar -->
-        <rect x="14" y="14" width="492" height="44" rx="16" fill="#14142a"/>
-        <rect x="14" y="44" width="492" height="1" fill="#1e1e30"/>
-        <!-- App title -->
-        <text x="30" y="36" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#FF6B00" letter-spacing="0.06em">FOOD TRUCK POS</text>
-        <text x="418" y="36" font-family="Inter, sans-serif" font-size="10" fill="#444">2:34 PM</text>
-        <!-- Left panel: category tabs -->
-        <text x="30" y="80" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#888" letter-spacing="0.06em">MENU</text>
-        <!-- Category pills -->
-        <rect x="22" y="88" width="56" height="22" rx="11" fill="#FF6B00"/>
-        <text x="50" y="103" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#000" text-anchor="middle">All Items</text>
-        <rect x="84" y="88" width="48" height="22" rx="11" fill="#1e1e30" stroke="#2a2a3e" stroke-width="1"/>
-        <text x="108" y="103" font-family="Inter, sans-serif" font-size="9" fill="#888" text-anchor="middle">Drinks</text>
-        <!-- Menu item cards -->
-        <rect x="22" y="120" width="131" height="46" rx="10" fill="#181828" stroke="#2a2a3e" stroke-width="1"/>
-        <rect x="22" y="120" width="4" height="46" rx="2" fill="#FF6B00"/>
-        <text x="32" y="138" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#fff">Chai Latte</text>
-        <text x="32" y="153" font-family="Inter, sans-serif" font-size="9" fill="#FF6B00" font-weight="700">CA$3.99</text>
-
-        <rect x="22" y="173" width="131" height="46" rx="10" fill="#181828" stroke="#2a2a3e" stroke-width="1"/>
-        <rect x="22" y="173" width="4" height="46" rx="2" fill="#FF6B00"/>
-        <text x="32" y="191" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">Butter Chicken</text>
-        <text x="32" y="203" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">Poutine</text>
-        <text x="32" y="215" font-family="Inter, sans-serif" font-size="9" fill="#FF6B00" font-weight="700">CA$14.99</text>
-
-        <rect x="22" y="226" width="131" height="46" rx="10" fill="#181828" stroke="#2a2a3e" stroke-width="1"/>
-        <rect x="22" y="226" width="4" height="46" rx="2" fill="#888"/>
-        <text x="32" y="244" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#fff">Mango Lassi</text>
-        <text x="32" y="259" font-family="Inter, sans-serif" font-size="9" fill="#FF6B00" font-weight="700">CA$5.49</text>
-
-        <rect x="22" y="279" width="131" height="37" rx="10" fill="#181828" stroke="#2a2a3e" stroke-width="1"/>
-        <rect x="22" y="279" width="4" height="37" rx="2" fill="#888"/>
-        <text x="32" y="297" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#fff">Samosa (2 pcs)</text>
-        <text x="32" y="310" font-family="Inter, sans-serif" font-size="9" fill="#FF6B00" font-weight="700">CA$6.99</text>
-
-        <!-- Right panel: order panel -->
-        <text x="175" y="80" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#888" letter-spacing="0.06em">ORDER #1</text>
-        <!-- Order items -->
-        <rect x="168" y="88" width="328" height="36" rx="8" fill="#181828" stroke="#2a2a3e" stroke-width="1"/>
-        <text x="180" y="110" font-family="Inter, sans-serif" font-size="11" fill="#ccc">Chai Latte</text>
-        <text x="450" y="110" font-family="Inter, sans-serif" font-size="11" fill="#fff" font-weight="600" text-anchor="end">CA$3.99</text>
-        <rect x="430" y="95" width="22" height="22" rx="6" fill="#FF6B00" opacity="0.15"/>
-        <text x="441" y="110" font-family="Inter, sans-serif" font-size="10" fill="#FF6B00" font-weight="700" text-anchor="middle">1</text>
-
-        <rect x="168" y="132" width="328" height="36" rx="8" fill="#181828" stroke="#2a2a3e" stroke-width="1"/>
-        <text x="180" y="154" font-family="Inter, sans-serif" font-size="11" fill="#ccc">Butter Chicken Poutine</text>
-        <text x="450" y="154" font-family="Inter, sans-serif" font-size="11" fill="#fff" font-weight="600" text-anchor="end">CA$14.99</text>
-        <rect x="430" y="139" width="22" height="22" rx="6" fill="#FF6B00" opacity="0.15"/>
-        <text x="441" y="154" font-family="Inter, sans-serif" font-size="10" fill="#FF6B00" font-weight="700" text-anchor="middle">1</text>
-
-        <!-- Divider line -->
-        <line x1="168" y1="182" x2="496" y2="182" stroke="#1e1e30" stroke-width="1"/>
-
-        <!-- Totals -->
-        <text x="180" y="202" font-family="Inter, sans-serif" font-size="12" fill="#888">Subtotal</text>
-        <text x="490" y="202" font-family="Inter, sans-serif" font-size="12" fill="#888" text-anchor="end">CA$18.98</text>
-        <text x="180" y="222" font-family="Inter, sans-serif" font-size="12" fill="#888">Tax (13%)</text>
-        <text x="490" y="222" font-family="Inter, sans-serif" font-size="12" fill="#888" text-anchor="end">CA$2.47</text>
-        <line x1="168" y1="234" x2="496" y2="234" stroke="#1e1e30" stroke-width="1"/>
-        <text x="180" y="256" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#fff">Total</text>
-        <text x="490" y="256" font-family="Inter, sans-serif" font-size="16" font-weight="900" fill="#fff" text-anchor="end">CA$21.45</text>
-
-        <!-- Payment buttons -->
-        <rect x="168" y="270" width="157" height="40" rx="10" fill="#1e1e30" stroke="#2a2a3e" stroke-width="1"/>
-        <text x="247" y="295" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">Cash</text>
-
-        <rect x="335" y="270" width="161" height="40" rx="10" fill="#FF6B00"/>
-        <text x="416" y="295" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#000" text-anchor="middle">Charge CA$21.45</text>
-      </svg>
+      <div class="hud-panel" id="hud-panel">
+        <canvas id="truck-canvas" aria-hidden="true"></canvas>
+        <div class="hud-fallback" id="hud-fallback">
+          <div class="hud-fallback-ring"></div>
+          <div class="hud-fallback-emoji">🚚</div>
+        </div>
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+        <div class="hud-chip c1"><span class="dot"></span>Kitchen synced</div>
+        <div class="hud-chip c2"><span class="dot"></span>Offline ready</div>
+        <div class="hud-chip c3"><span class="dot"></span>Payment queued</div>
+      </div>
     </div>
   </div>
 </section>
@@ -1642,7 +1784,7 @@
     </div>
     <div class="platform-grid fade-in">
 
-      <div class="platform-card">
+      <div class="platform-card tilt">
         <div class="platform-icon">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="2" width="16" height="20" rx="3"/>
@@ -1660,7 +1802,7 @@
         </a>
       </div>
 
-      <div class="platform-card">
+      <div class="platform-card tilt">
         <div class="platform-icon">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5l1.02-1.02c.15-.15.15-.4 0-.55-.15-.15-.4-.15-.55 0l-1.17 1.17C14.37 2.22 13.21 2 12 2s-2.37.22-3.43.6L7.5 1.43c-.15-.15-.4-.15-.55 0-.15.15-.15.4 0 .55L8 3.04C5.64 4.4 4 6.96 4 8h16c0-2.04-1.64-4.6-4.47-5z"/>
@@ -1694,7 +1836,7 @@
     <div class="bento-grid fade-in">
 
       <!-- Row 1: Large (span 2) + Small -->
-      <div class="bento-card span2">
+      <div class="bento-card span2 tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -1715,7 +1857,7 @@
         </div>
       </div>
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="1" y1="1" x2="23" y2="23"/>
@@ -1732,7 +1874,7 @@
       </div>
 
       <!-- Row 2: Three equal cards -->
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
@@ -1744,7 +1886,7 @@
         <p class="feature-body">Send orders to a second tablet in the kitchen instantly. No cables, no extra hardware. Just two tablets on the same network.</p>
       </div>
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="20" x2="18" y2="10"/>
@@ -1757,7 +1899,7 @@
         <p class="feature-body">Revenue by day and hour, top selling items, kitchen speed metrics, and a 30 day revenue forecast.</p>
       </div>
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
@@ -1769,7 +1911,7 @@
       </div>
 
       <!-- Row 3: Full width dashboard card -->
-      <div class="bento-card span3">
+      <div class="bento-card span3 tilt">
         <div>
           <div class="feature-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1782,17 +1924,17 @@
           <p class="feature-body">Check your revenue from any browser. Stats sync automatically as your team takes orders throughout the day.</p>
         </div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;margin-left:auto;">
-          <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:12px;padding:16px 20px;min-width:120px;">
+          <div style="background:rgba(26,26,46,0.7);border:1px solid #2a2a3e;border-radius:12px;padding:16px 20px;min-width:120px;">
             <div style="font-size:10px;color:#888;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px;">Today</div>
-            <div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.03em;">CA$847</div>
+            <div style="font-family:var(--font-mono);font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.02em;">CA$847</div>
             <div style="font-size:11px;color:#22c55e;font-weight:600;margin-top:4px;">+12% vs yesterday</div>
           </div>
-          <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:12px;padding:16px 20px;min-width:120px;">
+          <div style="background:rgba(26,26,46,0.7);border:1px solid #2a2a3e;border-radius:12px;padding:16px 20px;min-width:120px;">
             <div style="font-size:10px;color:#888;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px;">Orders</div>
-            <div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.03em;">43</div>
+            <div style="font-family:var(--font-mono);font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.02em;">43</div>
             <div style="font-size:11px;color:#FF6B00;font-weight:600;margin-top:4px;">Avg CA$19.70</div>
           </div>
-          <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:12px;padding:16px 20px;min-width:120px;">
+          <div style="background:rgba(26,26,46,0.7);border:1px solid #2a2a3e;border-radius:12px;padding:16px 20px;min-width:120px;">
             <div style="font-size:10px;color:#888;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px;">Top Item</div>
             <div style="font-size:14px;font-weight:700;color:#fff;margin-top:4px;">Butter Chicken</div>
             <div style="font-size:11px;color:#888;margin-top:4px;">18 sold today</div>
@@ -1815,7 +1957,7 @@
     </div>
     <div class="steps-horizontal">
 
-      <div class="step-card fade-in">
+      <div class="step-card fade-in tilt">
         <div class="step-num">01</div>
         <div class="step-text">
           <div class="step-title">Download the app</div>
@@ -1830,7 +1972,7 @@
         </div>
       </div>
 
-      <div class="step-card fade-in">
+      <div class="step-card fade-in tilt">
         <div class="step-num">02</div>
         <div class="step-text">
           <div class="step-title">Add your menu</div>
@@ -1848,7 +1990,7 @@
         </div>
       </div>
 
-      <div class="step-card fade-in">
+      <div class="step-card fade-in tilt">
         <div class="step-num">03</div>
         <div class="step-text">
           <div class="step-title">Start taking orders</div>
@@ -1879,7 +2021,7 @@
     <div class="pricing-grid fade-in">
 
       <!-- Starter -->
-      <div class="pricing-card">
+      <div class="pricing-card tilt">
         <p class="pricing-tier">Starter</p>
         <div class="pricing-price">
           <span class="pricing-dollar" id="price-sym-starter">$</span>
@@ -1912,7 +2054,7 @@
       </div>
 
       <!-- Pro -->
-      <div class="pricing-card featured">
+      <div class="pricing-card featured tilt">
         <div class="popular-badge">Most Popular</div>
         <p class="pricing-tier">Pro</p>
         <div class="pricing-price">
@@ -1958,7 +2100,7 @@
       </div>
 
       <!-- Enterprise -->
-      <div class="pricing-card">
+      <div class="pricing-card tilt">
         <p class="pricing-tier">Enterprise</p>
         <div class="pricing-price">
           <span class="pricing-dollar" id="price-sym-enterprise">$</span>
@@ -2105,7 +2247,7 @@
     </div>
     <div class="bento-grid fade-in">
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
@@ -2115,7 +2257,7 @@
         <p class="feature-body">Every screen is designed around one truck, one line, one rush. Not a general retail or restaurant platform with mobile food service bolted on.</p>
       </div>
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
@@ -2125,7 +2267,7 @@
         <p class="feature-body">No extra device rental, no monthly add-on fee. Use any spare tablet as your kitchen display at every pricing tier.</p>
       </div>
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M1 12h6m6 0h6M12 1v6m0 6v6"/><circle cx="12" cy="12" r="10"/>
@@ -2135,7 +2277,7 @@
         <p class="feature-body">Take cash and card orders with zero connectivity. Card payments queue automatically and sync the moment you are back online.</p>
       </div>
 
-      <div class="bento-card">
+      <div class="bento-card tilt">
         <div class="feature-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
@@ -2404,11 +2546,11 @@
       <div class="footer-right">
         <span class="footer-copy">© 2026 Food Truck POS. Built for the road.</span>
         <div class="footer-store-badges" style="display:flex;align-items:center;gap:10px;">
-          <a href="https://apps.apple.com/us/app/foodtruck-pos-manager/id6791877465" title="Download on the App Store" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;font-size:11px;font-weight:600;color:#888;transition:border-color 0.2s ease;" onmouseover="this.style.borderColor='rgba(255,107,0,0.3)'" onmouseout="this.style.borderColor='#2a2a2a'">
+          <a href="https://apps.apple.com/us/app/foodtruck-pos-manager/id6791877465" title="Download on the App Store" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.03);border:1px solid #2a2a2a;border-radius:8px;font-size:11px;font-weight:600;color:#888;transition:border-color 0.2s ease;" onmouseover="this.style.borderColor='rgba(255,107,0,0.3)'" onmouseout="this.style.borderColor='#2a2a2a'">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
             App Store
           </a>
-          <a href="https://play.google.com/store" title="Coming soon on Google Play" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;font-size:11px;font-weight:600;color:#888;transition:border-color 0.2s ease;" onmouseover="this.style.borderColor='rgba(255,107,0,0.3)'" onmouseout="this.style.borderColor='#2a2a2a'">
+          <a href="https://play.google.com/store" title="Coming soon on Google Play" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.03);border:1px solid #2a2a2a;border-radius:8px;font-size:11px;font-weight:600;color:#888;transition:border-color 0.2s ease;" onmouseover="this.style.borderColor='rgba(255,107,0,0.3)'" onmouseout="this.style.borderColor='#2a2a2a'">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5v-17c0-.83 1-.83 1.5-.5L20 12l-15.5 8.5c-.5.33-1.5.33-1.5-.5z"/></svg>
             Google Play
           </a>
@@ -2434,25 +2576,25 @@
       flag: '🇨🇦', label: 'CA · CAD', currency: 'CAD', symbol: '$',
       prices: { starter: 29, pro: 59, enterprise: 75 },
       period: 'CAD', note: null,
-      tagline: 'The smarter way to run your food truck in Canada. Take orders, run your kitchen, accept every payment, and track your business from one iPad or Android tablet. No proprietary hardware. No monthly surprises.'
+      tagline: 'A POS built like a cockpit for your rig in Canada. Take orders, run your kitchen, accept every payment, and track your business from one glowing tablet. No proprietary hardware. No monthly surprises.'
     },
     US: {
       flag: '🇺🇸', label: 'US · USD', currency: 'USD', symbol: '$',
       prices: { starter: 22, pro: 44, enterprise: 56 },
       period: 'USD', note: 'Billed in CAD equivalent. Approximate USD price shown for reference.',
-      tagline: 'The smarter way to run your food truck in the USA. Take orders, run your kitchen, accept every payment, and track your business from one iPad or Android tablet. No proprietary hardware. No monthly surprises.'
+      tagline: 'A POS built like a cockpit for your rig in the USA. Take orders, run your kitchen, accept every payment, and track your business from one glowing tablet. No proprietary hardware. No monthly surprises.'
     },
     IN: {
       flag: '🇮🇳', label: 'IN · INR', currency: 'INR', symbol: '₹',
       prices: { starter: 299, pro: 599, enterprise: 999 },
       period: 'INR', note: 'Billed in CAD equivalent. Approximate INR price shown for reference.',
-      tagline: 'The smarter way to run your food truck in India. Take orders, run your kitchen, accept every payment, and track your business from one iPad or Android tablet. No proprietary hardware. No monthly surprises.'
+      tagline: 'A POS built like a cockpit for your rig in India. Take orders, run your kitchen, accept every payment, and track your business from one glowing tablet. No proprietary hardware. No monthly surprises.'
     },
     PK: {
       flag: '🇵🇰', label: 'PK · PKR', currency: 'PKR', symbol: 'Rs',
       prices: { starter: 499, pro: 999, enterprise: 1499 },
       period: 'PKR', note: 'Billed in CAD equivalent. Approximate PKR price shown for reference.',
-      tagline: 'The smarter way to run your food truck in Pakistan. Take orders, run your kitchen, accept every payment, and track your business from one iPad or Android tablet. No proprietary hardware. No monthly surprises.'
+      tagline: 'A POS built like a cockpit for your rig in Pakistan. Take orders, run your kitchen, accept every payment, and track your business from one glowing tablet. No proprietary hardware. No monthly surprises.'
     }
   };
 
@@ -2607,10 +2749,387 @@
 
   document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
 
+  // Safety net: browsers throttle/delay IntersectionObserver callbacks for
+  // backgrounded or prerendered tabs, which can leave fade-in content stuck
+  // invisible. Force a reveal after a short delay no matter what.
+  setTimeout(() => {
+    document.querySelectorAll('.fade-in:not(.visible)').forEach(el => el.classList.add('visible'));
+  }, 1200);
+
   // Stagger children inside containers
   document.querySelectorAll('.bento-card, .steps-horizontal .step-card').forEach((el, i) => {
     el.style.transitionDelay = `${i * 60}ms`;
   });
+
+  // ── 3D tilt-on-hover for cards ─────────────────────────────────
+  (function () {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    if (reduceMotion || isTouch) return;
+
+    document.querySelectorAll('.tilt').forEach(card => {
+      let raf = null;
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          card.style.transform = `perspective(900px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateZ(4px)`;
+        });
+      });
+      card.addEventListener('mouseleave', () => {
+        if (raf) cancelAnimationFrame(raf);
+        card.style.transform = 'perspective(900px) rotateX(0) rotateY(0) translateZ(0)';
+      });
+    });
+  })();
+</script>
+
+<!-- ── Hero 3D truck scene (Three.js, progressively enhanced) ────── -->
+<script type="module">
+  const panel    = document.getElementById('hud-panel');
+  const canvas   = document.getElementById('truck-canvas');
+  const fallback = document.getElementById('hud-fallback');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function showFallback() {
+    canvas.style.display = 'none';
+    fallback.classList.add('visible');
+  }
+
+  if (!window.WebGLRenderingContext) {
+    showFallback();
+  } else {
+    initTruckScene().catch(showFallback);
+  }
+
+  async function initTruckScene() {
+    const THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(3.5, 1.55, 4.7);
+    camera.lookAt(0.05, 0.78, 0.05);
+
+    scene.add(new THREE.AmbientLight(0x50505c, 0.8));
+    const key = new THREE.DirectionalLight(0xffc088, 2.0);
+    key.position.set(3.5, 5.5, 2.5);
+    scene.add(key);
+    const rim = new THREE.PointLight(0x00e5ff, 9, 14);
+    rim.position.set(-2.8, 1.7, -2.4);
+    scene.add(rim);
+    const fill = new THREE.PointLight(0xff6b00, 2.2, 10);
+    fill.position.set(1.6, 0.7, 2.6);
+    scene.add(fill);
+    const bounce = new THREE.PointLight(0xff6b00, 1.4, 6);
+    bounce.position.set(0, -0.4, 0.8);
+    scene.add(bounce);
+
+    // ── Build a stylized food truck (step-van silhouette) ──────
+    const truck = new THREE.Group();
+
+    // Rounded, beveled panel builder — reads far more "real" than a raw
+    // BoxGeometry because the bevels actually catch specular highlights.
+    function roundedPanel(w, h, d, r, bevel) {
+      const shape = new THREE.Shape();
+      const rr = Math.min(r, w / 2 - 0.001, h / 2 - 0.001);
+      const hw = w / 2, hh = h / 2;
+      shape.moveTo(-hw, -hh + rr);
+      shape.lineTo(-hw, hh - rr);
+      shape.quadraticCurveTo(-hw, hh, -hw + rr, hh);
+      shape.lineTo(hw - rr, hh);
+      shape.quadraticCurveTo(hw, hh, hw, hh - rr);
+      shape.lineTo(hw, -hh + rr);
+      shape.quadraticCurveTo(hw, -hh, hw - rr, -hh);
+      shape.lineTo(-hw + rr, -hh);
+      shape.quadraticCurveTo(-hw, -hh, -hw, -hh + rr);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 5 });
+      geo.translate(0, 0, -d / 2);
+      return geo;
+    }
+
+    function glowTexture(color) {
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0, `rgba(${color},0.55)`);
+      g.addColorStop(0.5, `rgba(${color},0.16)`);
+      g.addColorStop(1, `rgba(${color},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      return new THREE.CanvasTexture(c);
+    }
+    function addHalo(color, scale, pos, parent) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(color), transparent: true, depthWrite: false }));
+      s.scale.set(scale, scale, 1);
+      s.position.set(...pos);
+      parent.add(s);
+      return s;
+    }
+
+    const BODY_L = 3.0, BODY_H = 1.42, BODY_W = 1.55;
+    const bodyMat   = new THREE.MeshStandardMaterial({ color: 0xf1e6d2, metalness: 0.12, roughness: 0.42 });
+    const trimMat   = new THREE.MeshStandardMaterial({ color: 0xd8d8e0, metalness: 0.75, roughness: 0.28 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0xff6b00, emissive: 0xff6b00, emissiveIntensity: 1.2, roughness: 0.35 });
+    const glassMat  = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.9, transparent: true, opacity: 0.8, roughness: 0.15 });
+    const darkMat   = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.6, metalness: 0.2 });
+    const headlightMat = new THREE.MeshStandardMaterial({ color: 0xfff3e0, emissive: 0xfff3e0, emissiveIntensity: 1.5, roughness: 0.3 });
+    const bulbMat   = new THREE.MeshStandardMaterial({ color: 0xffdca0, emissive: 0xffcf8a, emissiveIntensity: 1.6, roughness: 0.4 });
+
+    // Main body — cream paint job with rounder corners so it reads as a
+    // food truck, not an industrial utility box
+    const body = new THREE.Mesh(roundedPanel(BODY_L, BODY_H, BODY_W, 0.22, 0.04), bodyMat);
+    body.position.set(0, 0.85, 0);
+    truck.add(body);
+
+    // Roof accent stripe — sits proud on top of the roof, not buried in it
+    const roofStripe = new THREE.Mesh(roundedPanel(BODY_L - 0.04, 0.07, BODY_W + 0.02, 0.02, 0.01), accentMat);
+    roofStripe.position.set(0, 1.595, 0);
+    truck.add(roofStripe);
+
+    // Windshield (front-facing)
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, BODY_W - 0.32), glassMat);
+    windshield.position.set(BODY_L / 2 + 0.02, 1.15, 0);
+    truck.add(windshield);
+
+    // Headlights
+    [0.5, -0.5].forEach(z => {
+      const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 16), headlightMat);
+      hl.rotation.z = Math.PI / 2;
+      hl.position.set(BODY_L / 2 + 0.02, 0.42, z);
+      truck.add(hl);
+      addHalo('255,240,210', 0.55, [BODY_L / 2 + 0.05, 0.42, z], truck);
+    });
+
+    // Front + rear bumpers
+    [BODY_L / 2 + 0.06, -BODY_L / 2 - 0.06].forEach(x => {
+      const b = new THREE.Mesh(roundedPanel(0.12, 0.26, BODY_W - 0.1, 0.04, 0.015), darkMat);
+      b.position.set(x, 0.24, 0);
+      truck.add(b);
+    });
+
+    // Roof vent (steam source)
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 16), darkMat);
+    vent.position.set(0.4, 1.62, 0);
+    truck.add(vent);
+    const ventCap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 16), trimMat);
+    ventCap.position.set(0.4, 1.69, 0);
+    truck.add(ventCap);
+
+    // Big walk-up serving window — dark recessed opening behind an orange
+    // frame, the single biggest "this is a food truck" signal
+    const winZ = BODY_W / 2 + 0.02;
+    const winX = -0.65, winY = 0.98;
+    const windowRecess = new THREE.Mesh(roundedPanel(1.95, 0.85, 0.05, 0.08, 0.015), darkMat);
+    windowRecess.position.set(winX, winY, winZ);
+    truck.add(windowRecess);
+    const servingWindow = new THREE.Mesh(roundedPanel(1.75, 0.65, 0.045, 0.06, 0.012), accentMat);
+    servingWindow.position.set(winX, winY, winZ + 0.045);
+    truck.add(servingWindow);
+    addHalo('255,140,40', 2.4, [winX, winY, winZ + 0.15], truck);
+
+    // Fold-down awning above the window
+    const awningGeo = new THREE.PlaneGeometry(2.2, 0.75);
+    awningGeo.rotateX(-Math.PI / 2 + 0.42);
+    const awning = new THREE.Mesh(awningGeo, accentMat);
+    awning.position.set(winX, 1.5, winZ + 0.34);
+    truck.add(awning);
+    const awningBack = new THREE.Mesh(awningGeo.clone(), accentMat);
+    awningBack.position.copy(awning.position);
+    awningBack.rotation.x = Math.PI;
+    truck.add(awningBack);
+
+    // Warm string lights draped along the roof edge above the window
+    const bulbGeo = new THREE.SphereGeometry(0.028, 8, 8);
+    const BULB_COUNT = 11;
+    for (let i = 0; i < BULB_COUNT; i++) {
+      const t = i / (BULB_COUNT - 1);
+      const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+      bulb.position.set(winX - 1.05 + t * 2.1, 1.56 - Math.sin(t * Math.PI) * 0.09, winZ + 0.05);
+      truck.add(bulb);
+    }
+
+    // Rooftop menu sign — the classic food-truck marquee
+    function signTexture() {
+      const w = 512, h = 224;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f1e6d2';
+      ctx.beginPath();
+      ctx.roundRect(3, 3, w - 6, h - 6, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#ff6b00';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.font = '110px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🌮 🍔 ☕', w / 2, h / 2 + 4);
+      return new THREE.CanvasTexture(c);
+    }
+    const signMat = new THREE.MeshBasicMaterial({ map: signTexture() });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.5), signMat);
+    sign.position.set(-0.55, 2.23, 0.002);
+    truck.add(sign);
+    const signBack = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.5), signMat);
+    signBack.position.set(-0.55, 2.23, -0.002);
+    signBack.rotation.y = Math.PI;
+    truck.add(signBack);
+    [0.4, -0.4].forEach(xOff => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.44, 8), darkMat);
+      post.position.set(-0.55 + xOff, 1.77, 0);
+      truck.add(post);
+    });
+
+    // Wheels + fender flares
+    const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 24);
+    const hubGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.28, 20);
+    const wheelXs = [-1.05, 1.05];
+    const wheelZ = BODY_W / 2 - 0.03;
+    wheelXs.forEach(x => {
+      [wheelZ, -wheelZ].forEach(z => {
+        const wheel = new THREE.Mesh(wheelGeo, darkMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(x, 0.06, z);
+        truck.add(wheel);
+
+        const hub = new THREE.Mesh(hubGeo, trimMat);
+        hub.rotation.z = Math.PI / 2;
+        hub.position.set(x, 0.06, z);
+        truck.add(hub);
+
+        const rimRing = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.016, 8, 24), accentMat);
+        rimRing.rotation.y = Math.PI / 2;
+        rimRing.position.set(x, 0.06, z + (z > 0 ? 0.15 : -0.15));
+        truck.add(rimRing);
+
+        const fender = new THREE.Mesh(roundedPanel(0.56, 0.2, 0.12, 0.06, 0.02), darkMat);
+        fender.position.set(x, 0.42, z + (z > 0 ? 0.08 : -0.08));
+        truck.add(fender);
+      });
+    });
+
+    // Neon underglow (two layered rings fake a soft bloom without postprocessing)
+    const underglow = new THREE.Mesh(
+      new THREE.TorusGeometry(1.7, 0.03, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.6 })
+    );
+    underglow.rotation.x = Math.PI / 2;
+    underglow.position.set(0, -0.28, 0);
+    truck.add(underglow);
+    const underglowSoft = new THREE.Mesh(
+      new THREE.TorusGeometry(1.7, 0.09, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.16 })
+    );
+    underglowSoft.rotation.x = Math.PI / 2;
+    underglowSoft.position.set(0, -0.28, 0);
+    truck.add(underglowSoft);
+
+    // Ground contact shadow (grounds the truck instead of it looking like
+    // it's floating)
+    function shadowTexture() {
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0, 'rgba(0,0,0,0.55)');
+      g.addColorStop(0.7, 'rgba(0,0,0,0.2)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      return new THREE.CanvasTexture(c);
+    }
+    const groundShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(2.1, 32),
+      new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })
+    );
+    groundShadow.rotation.x = -Math.PI / 2;
+    groundShadow.position.set(0.1, -0.32, 0);
+    truck.add(groundShadow);
+
+    // Brand halo behind the whole truck
+    addHalo('255,140,40', 5.2, [0, 0.85, -0.7], truck);
+
+    truck.position.set(-0.1, -0.1, 0);
+    scene.add(truck);
+
+    // ── Rising steam from the roof vent ────────────────────────
+    const PARTICLE_COUNT = 34;
+    const positions = new Float32Array(PARTICLE_COUNT * 3);
+    const speeds = new Float32Array(PARTICLE_COUNT);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      positions[i * 3]     = 0.4 + (Math.random() - 0.5) * 0.16;
+      positions[i * 3 + 1] = 1.75 + Math.random() * 1.5;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 0.16;
+      speeds[i] = 0.12 + Math.random() * 0.22;
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xd8dde8, size: 0.05, transparent: true, opacity: 0.55, depthWrite: false });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    truck.add(particles);
+
+    function resize() {
+      const w = panel.clientWidth, h = panel.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    new ResizeObserver(resize).observe(panel);
+
+    // Pointer parallax
+    let targetRotY = 0, targetRotX = 0;
+    let currentRotY = 0, currentRotX = 0;
+    panel.addEventListener('pointermove', (e) => {
+      const rect = panel.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      targetRotY = px * 0.45;
+      targetRotX = py * 0.16;
+    });
+    panel.addEventListener('pointerleave', () => { targetRotY = 0; targetRotX = 0; });
+
+    const clock = new THREE.Clock();
+    const baseY = -0.1;
+
+    function renderFrame() {
+      const t = clock.getElapsedTime();
+      const posAttr = particleGeo.attributes.position;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        let y = posAttr.getY(i) + speeds[i] * 0.016;
+        if (y > 3.25) y = 1.75;
+        posAttr.setY(i, y);
+      }
+      posAttr.needsUpdate = true;
+
+      underglow.material.opacity = 0.42 + Math.sin(t * 2.2) * 0.18;
+      underglowSoft.material.opacity = 0.12 + Math.sin(t * 2.2) * 0.06;
+
+      currentRotY += (targetRotY - currentRotY) * 0.06;
+      currentRotX += (targetRotX - currentRotX) * 0.06;
+      truck.rotation.y = Math.sin(t * 0.32) * 0.3 + currentRotY;
+      truck.rotation.x = currentRotX;
+      truck.position.y = baseY + Math.sin(t * 0.8) * 0.045;
+
+      renderer.render(scene, camera);
+    }
+
+    if (reduceMotion) {
+      renderFrame();
+    } else {
+      renderer.setAnimationLoop(renderFrame);
+    }
+  }
 </script>
 
 <!-- ── Reviews: load real reviews + submission form ─────────────── -->
@@ -2639,7 +3158,7 @@
       return;
     }
     grid.innerHTML = reviews.map(r => `
-      <div class="testimonial-card">
+      <div class="testimonial-card tilt">
         <div class="testimonial-stars">${starString(r.rating)}</div>
         <p class="testimonial-quote">"${escapeHtml(r.review_text)}"</p>
         <div class="testimonial-author">
@@ -2651,6 +3170,28 @@
         </div>
       </div>
     `).join('');
+
+    // Wire up tilt for dynamically-inserted cards (same behavior as static .tilt cards)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    if (!reduceMotion && !isTouch) {
+      grid.querySelectorAll('.tilt').forEach(card => {
+        let raf = null;
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            card.style.transform = `perspective(900px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateZ(4px)`;
+          });
+        });
+        card.addEventListener('mouseleave', () => {
+          if (raf) cancelAnimationFrame(raf);
+          card.style.transform = 'perspective(900px) rotateX(0) rotateY(0) translateZ(0)';
+        });
+      });
+    }
   }
 
   function updateSummary(averageRating, count) {
